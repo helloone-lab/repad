@@ -10,5 +10,5 @@ cat > RePad.app/Contents/Info.plist <<'PLIST'
 <key>NSLocalNetworkUsageDescription</key><string>与局域网中的触控板通信</string>
 </dict></plist>
 PLIST
-swiftc -module-cache-path /private/tmp/repad-cache main.swift CodexMonitor.swift -o RePad.app/Contents/MacOS/RePad
+swiftc -target "$(uname -m)-apple-macosx13.0" -module-cache-path /private/tmp/repad-cache main.swift CodexMonitor.swift -o RePad.app/Contents/MacOS/RePad
 codesign --force -s - RePad.app

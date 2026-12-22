@@ -2,32 +2,30 @@
 
 **让闲置手机和平板变成 Mac 的无线触控板。** 横放在键盘旁，滑动控制光标，顺手看看系统负载和 Codex 工作状态。打开猫咪陪伴，滑动也能摸摸猫。
 
-Turn a spare phone into a wireless Mac trackpad with system stats, a local AI agent monitor and a pet cat.
+[English](README.en.md) · [下载测试版](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1) · [手势](#手势) · [排障](#排障) · [隐私和数据](#隐私和数据)
 
-<p align="center"><img src="mobile/assets/cat/awake.png" width="200" alt="RePad 猫咪陪伴插画"></p>
+![指尖猫咪横屏演示，滑动时猫咪回应，底栏显示系统与任务状态](docs/repad.gif)
 
-当前为源码测试版。Mac 服务端 **1.5.0** 与 Flutter 客户端 **2.1.3** 独立编号。Android 是主要测试平台。iPhone 版已实现横屏和原生 WebSocket，真机完整配对仍待确认。平板适配尚未全面验证。
+*由 Flutter 客户端渲染，使用模拟手势和示例数据。*
 
-[构建与安装](mobile/README.md) · [手势](#手势) · [排障](#排障) · [隐私和数据](#隐私和数据)
+## 下载与安装
+
+在[首个测试版](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1)的 Assets 中下载两个文件。两端版本号独立。
+
+| 设备 | 下载 | 安装说明 |
+| --- | --- | --- |
+| Apple 芯片 Mac | RePad-macOS-1.5.0-arm64.zip | 解压后将 RePad.app 放进「应用程序」。部署目标为 macOS 13，旧系统兼容性待验证 |
+| Android 7.0 及以上 | RePad-2.1.3.apk | 在手机打开 APK 安装。调试签名与自行编译的版本可能不兼容，卸载前先备份 |
+
+Mac 应用仅临时签名，未经 Apple 公证，系统可能阻止启动。请先核对来源和 SHA256SUMS，或按[构建指南](mobile/README.md)自行编译。iPhone 暂只提供源码，完整配对仍待确认。平板尚未全面验证。
 
 ## 第一次连接
 
-准备一台装有 Xcode、Flutter 和目标平台 SDK 的 Mac。按[构建指南](mobile/README.md)配置环境后，在终端运行
-
-```sh
-git clone https://github.com/helloone-lab/repad.git
-cd repad
-bash build.sh
-open RePad.app
-cd mobile
-flutter pub get
-flutter devices
-```
+打开两端应用，使用时无需数据线。
 
 1. 在 Mac 的「系统设置 → 隐私与安全性 → 辅助功能」允许 RePad 控制指针。若系统询问，允许本地网络和入站连接。
-2. 用数据线连接测试手机。按[平台说明](mobile/README.md)完成调试或签名设置，在 mobile 目录运行 `flutter run --release -d DEVICE_ID`，将 DEVICE_ID 换成上一步列出的设备 ID。
-3. 让手机和 Mac 接入可互访的可信局域网。在 Mac 窗口选择同一网络的 IPv4 地址。手机打开 RePad，允许相机及本地网络访问，扫描 Mac 上的二维码。配对后可以拔线。
-4. 试着单指移动和轻点。Mac 窗口可以最小化。关闭窗口会结束服务，下次启动需要用新二维码配对。
+2. 让手机和 Mac 接入可互访的可信局域网。在 Mac 窗口选择同一网络的 IPv4 地址。手机打开 RePad，允许相机及本地网络访问，扫描 Mac 上的二维码。配对后可以拔线。
+3. 试着单指移动和轻点。Mac 窗口可以最小化。关闭窗口会结束服务，下次启动需要用新二维码配对。
 
 **二维码包含控制密钥，请勿公开、截图分享或发到 Issue。** 同一次启动期间二维码可重复使用。一次只支持一台活动设备，换手机前请在原手机设置里断开。不要把 TCP 48732 映射到公网。
 
@@ -50,7 +48,7 @@ flutter devices
 | 现象 | 检查方法 |
 | --- | --- |
 | 扫码后连不上 | 核对 Mac 地址、手机本地网络权限及 TCP 48732。访客 Wi-Fi 可能隔离设备。确认另一台手机已经断开 |
-| 使用中突然失灵 | 看 Mac 窗口是否重新出现二维码。已配对的前台连接中断后，手机每 2 秒重试一次，最多 5 次；Mac 重启后需重新扫码 |
+| 使用中突然失灵 | 看 Mac 窗口是否重新出现二维码。已配对的前台连接中断后，手机每 2 秒重试一次，最多 5 次。Mac 重启后需重新扫码 |
 | 显示已连接，光标不动 | 滑动时查看 Mac 窗口的移动计数。若计数增加，检查辅助功能授权。重新构建后可能需要移除旧授权并添加当前应用 |
 | 三指变成截屏 | 在手机系统设置搜索「三指截屏」并关闭，或使用左侧左键拖拽。系统可能先于应用截获触摸 |
 | 四指有提示但桌面不动 | 先用 Mac 键盘测试 Control 加左右方向键，确认已有相邻桌面且快捷键启用 |
@@ -68,3 +66,10 @@ flutter devices
 ```
 
 这些字段会发送给已配对设备，请勿写入敏感信息。外部工具负责清理陈旧状态。背景图和指尖里程保存在手机本地，里程为估算值。
+
+
+## 开发与授权
+
+[从源码构建与测试](mobile/README.md) · [反馈问题](https://github.com/helloone-lab/repad/issues)
+
+代码与文档文字采用 [MIT](LICENSE) 许可。猫咪插画、背景、音效和演示媒体另见[素材授权说明](ASSETS.md)。
