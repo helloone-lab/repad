@@ -2,7 +2,7 @@
 
 **让闲置手机和平板变成 Mac 的无线触控板。** 横放在键盘旁，滑动控制光标，顺手看看系统负载和 Codex 工作状态。打开猫咪陪伴，滑动也能摸摸猫。
 
-[English](README.en.md) · [下载测试版](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1) · [手势](#手势) · [排障](#排障) · [隐私和数据](#隐私和数据)
+[English](README.en.md) · [下载测试版](#下载与安装) · [手势](#手势) · [排障](#排障) · [隐私和数据](#隐私和数据)
 
 ![指尖猫咪横屏演示，滑动时猫咪回应，底栏显示系统与任务状态](docs/repad.gif)
 
@@ -10,12 +10,12 @@
 
 ## 下载与安装
 
-在[首个测试版](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1)的 Assets 中下载两个文件。两端版本号独立。
+请按下表分别下载 Mac 和 Android 安装包。两端版本号独立。
 
 | 设备 | 下载 | 安装说明 |
 | --- | --- | --- |
-| Apple 芯片 Mac | RePad-macOS-1.5.0-arm64.zip | 解压后将 RePad.app 放进「应用程序」。部署目标为 macOS 13，旧系统兼容性待验证 |
-| Android 7.0 及以上 | RePad-2.1.3.apk | 在手机打开 APK 安装。调试签名与自行编译的版本可能不兼容，卸载前先备份 |
+| Apple 芯片 Mac | [RePad-macOS-1.5.1-arm64.zip](https://github.com/helloone-lab/repad/releases/tag/mac-v1.5.1-beta.1) | 解压后将 RePad.app 放进「应用程序」。部署目标为 macOS 13，旧系统兼容性待验证 |
+| Android 7.0 及以上 | [RePad-2.1.3.apk](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1) | 在手机打开 APK 安装。调试签名与自行编译的版本可能不兼容，卸载前先备份 |
 
 Mac 应用仅临时签名，未经 Apple 公证，系统可能阻止启动。请先核对来源和 SHA256SUMS，或按[构建指南](mobile/README.md)自行编译。iPhone 暂只提供源码，完整配对仍待确认。平板尚未全面验证。
 
@@ -24,7 +24,7 @@ Mac 应用仅临时签名，未经 Apple 公证，系统可能阻止启动。请
 首次配对和日常使用都无需数据线。
 
 1. 在 Mac 的「系统设置 → 隐私与安全性 → 辅助功能」允许 RePad 控制指针。若系统询问，允许本地网络和入站连接。
-2. 让手机和 Mac 连接同一 Wi-Fi，或接入同一个可互访的局域网。在 Mac 端 RePad 窗口选择该网络的 IPv4 地址。打开手机端 RePad，允许相机和本地网络访问，扫描 Mac 上的二维码即可完成无线配对。
+2. 让手机和 Mac 连接同一 Wi-Fi，或接入同一个可互访的局域网。Mac 端会自动选择局域网地址。若有多个网络，可从下拉框切换。地址变化后二维码会自动刷新，请重新扫码。打开手机端 RePad，允许相机和本地网络访问，扫描 Mac 上的二维码即可完成无线配对。
 3. 试着单指移动和轻点。Mac 窗口可以最小化。关闭窗口会结束服务，下次启动需要用新二维码配对。
 
 **二维码包含控制密钥，请勿公开、截图分享或发到 Issue。** 同一次启动期间二维码可重复使用。一次只支持一台活动设备，换手机前请在原手机设置里断开。不要把 TCP 48732 映射到公网。

@@ -2,7 +2,7 @@
 
 Turn a spare phone into a wireless Mac trackpad. Swipe to move the pointer, pet the cat, and check system load or local AI agent activity without switching windows.
 
-[中文](README.md) · [Download the beta](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1) · [Report an issue](https://github.com/helloone-lab/repad/issues)
+[中文](README.md) · [Mac 1.5.1](https://github.com/helloone-lab/repad/releases/tag/mac-v1.5.1-beta.1) · [Android 2.1.3](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1) · [Report an issue](https://github.com/helloone-lab/repad/issues)
 
 ![RePad in landscape with a responsive cat and a status dock](docs/repad.gif)
 
@@ -10,9 +10,9 @@ Turn a spare phone into a wireless Mac trackpad. Swipe to move the pointer, pet 
 
 ## Get started
 
-1. Download both files from the beta release. The Mac host and mobile client use separate version numbers. Verify the files against SHA256SUMS. The Apple Silicon ZIP targets macOS 13 or later. The app is ad hoc signed and not notarized. Android 7+ uses a debug-signed APK. Back up local data before replacing a build with a different signature. iPhone builds are source-only and full pairing is still under test.
+1. Download both packages using the links above. The Mac host and mobile client use separate version numbers. Verify the files against SHA256SUMS. The Apple Silicon ZIP targets macOS 13 or later. The app is ad hoc signed and not notarized. Android 7+ uses a debug-signed APK. Back up local data before replacing a build with a different signature. iPhone builds are source-only and full pairing is still under test.
 2. Unzip the Mac host, move RePad.app to Applications and open it. Allow Accessibility in System Settings → Privacy & Security. Allow local network access and incoming connections when prompted.
-3. Connect both devices to a trusted LAN. Select the Mac's LAN IPv4 address, tap **扫码连接** on the phone, allow camera access and scan the QR code. Keep the host open or minimized.
+3. Connect both devices to a trusted LAN. The host automatically selects a LAN address and refreshes the QR code when the address changes. Check the selected network, tap **扫码连接** on the phone, allow camera access and scan the QR code. Keep the host open or minimized.
 4. The QR code grants control of your Mac. Keep it private. Only one phone can connect at a time. Quit the host to invalidate the code. Never expose TCP port 48732 to the internet.
 
 ## Gestures

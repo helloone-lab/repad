@@ -267,7 +267,7 @@ let app = NSApplication.shared
 let compatibility = NSButton(checkboxWithTitle:"Numbers 指针兼容模式",target:nil,action:nil)
 app.setActivationPolicy(.regular)
 let window = NSWindow(contentRect:NSRect(x:0,y:0,width:420,height:665),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
-window.title = "RePad · 1.5.0"
+window.title = "RePad · 1.5.1"
 window.center()
 let stack = NSStackView()
 stack.orientation = .vertical
@@ -283,23 +283,30 @@ qr.widthAnchor.constraint(equalToConstant:260).isActive = true
 qr.heightAnchor.constraint(equalToConstant:260).isActive = true
 stack.addArrangedSubview(qr)
 let menu = NSPopUpButton()
-var head:UnsafeMutablePointer<ifaddrs>?
-if getifaddrs(&head)==0 {
-    var it = head
-    while let item = it?.pointee {
-        if let addr = item.ifa_addr, addr.pointee.sa_family == AF_INET,String(cString:item.ifa_name).hasPrefix("en") {
-            var host = [CChar](repeating:0,count:256)
-            if getnameinfo(addr,socklen_t(addr.pointee.sa_len),&host,256,nil,0,NI_NUMERICHOST)==0 {menu.addItem(withTitle:String(cString:host))}
-        }
-        it = item.ifa_next
-    }
-    freeifaddrs(head)
-}
 class Actions:NSObject,NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}
     func applicationWillTerminate(_ notification:Notification) { active?.close() }
+    var network = PairingNetwork()
+    var previous: [String]?
     @objc func refresh() {
-        guard let ip = menu.titleOfSelectedItem else {status.stringValue="请连接 Wi-Fi 后重启";return}
+        network.manual = menu.titleOfSelectedItem
+        updateAddresses(force: true)
+    }
+    func updateAddresses(force: Bool = false) {
+        guard let ips = PairingNetwork.current() else { return }
+        if !force && previous == ips { return }
+        previous = ips
+        let choice = network.selection(ips)
+        menu.removeAllItems()
+        menu.addItems(withTitles: ips)
+        menu.isEnabled = !ips.isEmpty
+        guard let ip = choice else {
+            qr.image = nil
+            if active == nil { status.stringValue = "等待局域网连接，恢复后自动刷新" }
+            return
+        }
+        menu.selectItem(withTitle: ip)
+        if active == nil { status.stringValue = "等待扫码" }
         let filter = CIFilter(name:"CIQRCodeGenerator")!
         filter.setValue(Data("repad1|\(ip)|\(secret.base64EncodedString())".utf8),forKey:"inputMessage")
         let ci = filter.outputImage!.transformed(by:.init(scaleX:5,y:5))
@@ -353,7 +360,7 @@ refreshCodex()
 let button = NSButton(title:"授权辅助功能以控制鼠标",target:actions,action:#selector(Actions.permission))
 stack.addArrangedSubview(button)
 stack.addArrangedSubview(NSTextField(labelWithString:"二维码含控制密钥，请勿分享。关闭窗口即断开。"))
-actions.refresh()
+actions.updateAddresses()
 #endif
 let params = NWParameters.tcp
 #if TEST
@@ -380,6 +387,7 @@ dispatchMain()
 #else
 listener.start(queue:.main)
 _ = Timer.scheduledTimer(withTimeInterval:1,repeats:true) { _ in
+    actions.updateAddresses()
     refreshCodex()
     button.isHidden = AXIsProcessTrusted()
     if active != nil { status.stringValue = button.isHidden ? "已连接" : "已配对 · 请授权辅助功能" }
