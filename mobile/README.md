@@ -28,9 +28,20 @@ flutter run --release -d DEVICE_ID
 
 ## iPhone
 
-1. 打开 `ios/Runner.xcworkspace`，在 Runner 的 Signing & Capabilities 选择自己的 Team，启用自动签名并设置唯一 Bundle Identifier。
+iOS 15 及以上，当前为源码测试版。首次安装需要在 Mac 上用 Xcode 签名。安装后无线配对和日常使用均无需数据线。
+
+先在终端运行以下命令。如果已经完成上方环境准备并进入 mobile 目录，直接执行最后一行。
+
+```sh
+git clone https://github.com/helloone-lab/repad.git
+cd repad/mobile
+flutter pub get
+open ios/Runner.xcworkspace
+```
+
+1. 在 Xcode 中选择 Runner 项目和 Runner 目标，在 Runner 的 Signing & Capabilities 选择自己的 Team，启用自动签名并设置唯一 Bundle Identifier。
 2. 连接并信任 Mac，在手机上按系统提示开启开发者模式。选择真机运行，或使用 `flutter run --release -d DEVICE_ID`。
-3. 首次扫码时允许相机和本地网络权限。扫码、多指和网络恢复请在真机上验证。
+3. 打开 Mac 端 RePad，让 iPhone 和 Mac 接入同一局域网。横放 iPhone，点击「扫码连接」，允许相机和本地网络权限，扫描 Mac 上的二维码。扫码、多指和网络恢复请在真机上验证。
 
 ## 测试
 

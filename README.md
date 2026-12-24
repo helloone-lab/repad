@@ -1,8 +1,8 @@
 # 指尖猫咪 · RePad
 
-**让闲置手机和平板变成 Mac 的无线触控板。** 横放在键盘旁，滑动控制光标，顺手看看系统负载和 Codex 工作状态。打开猫咪陪伴，滑动也能摸摸猫。
+**让闲置的 Android 手机、iPhone 和平板变成 Mac 的无线触控板。** 横放在键盘旁，滑动控制光标，顺手看看系统负载和 Codex 工作状态。打开猫咪陪伴，滑动也能摸摸猫。
 
-[English](README.en.md) · [下载测试版](#下载与安装) · [手势](#手势) · [排障](#排障) · [隐私和数据](#隐私和数据)
+[English](README.en.md) · [iPhone 安装指南](mobile/README.md#iphone) · [下载测试版](#下载与安装) · [手势](#手势) · [排障](#排障) · [隐私和数据](#隐私和数据)
 
 ![指尖猫咪横屏演示，滑动时猫咪回应，底栏显示系统与任务状态](docs/repad.gif)
 
@@ -10,14 +10,15 @@
 
 ## 下载与安装
 
-请按下表分别下载 Mac 和 Android 安装包。两端版本号独立。
+先安装 Mac 服务端，再按手机系统选择 Android 或 iOS 客户端。两端版本号独立。
 
-| 设备 | 下载 | 安装说明 |
+| 设备 | 获取方式 | 安装说明 |
 | --- | --- | --- |
 | Apple 芯片 Mac | [RePad-macOS-1.5.1-arm64.zip](https://github.com/helloone-lab/repad/releases/tag/mac-v1.5.1-beta.1) | 解压后将 RePad.app 放进「应用程序」。部署目标为 macOS 13，旧系统兼容性待验证 |
 | Android 7.0 及以上 | [RePad-2.1.3.apk](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1) | 在手机打开 APK 安装。调试签名与自行编译的版本可能不兼容，卸载前先备份 |
+| iPhone（iOS 15 及以上，测试中） | [用 Xcode 安装](mobile/README.md#iphone) | 已在 iPhone 17 Pro 上安装并启动，完整配对仍待验证。暂未提供公开安装包 |
 
-Mac 应用仅临时签名，未经 Apple 公证，系统可能阻止启动。请先核对来源和 SHA256SUMS，或按[构建指南](mobile/README.md)自行编译。iPhone 暂只提供源码，完整配对仍待确认。平板尚未全面验证。
+Mac 应用仅临时签名，未经 Apple 公证，系统可能阻止启动。请先核对来源和 SHA256SUMS，或按[构建指南](mobile/README.md)自行编译。平板尚未全面验证。
 
 ## 第一次连接
 
