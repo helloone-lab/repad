@@ -17,8 +17,35 @@ func numbersActive() -> Bool {
     NSWorkspace.shared.frontmostApplication?.bundleIdentifier?.lowercased() == "com.apple.numbers" && compatibility.state == .on
 }
 #endif
+var lastButton = "等待点击"
+var lastButtonTime = Date.distantPast
+var clickCount = 0
+#if TEST
+var mouseTypes: [CGEventType] = []
+#endif
 func mouse(_ type:CGEventType, _ point:CGPoint, _ button:CGMouseButton = .left) {
-    CGEvent(mouseEventSource:nil,mouseType:type,mouseCursorPosition:point,mouseButton:button)?.post(tap:.cghidEventTap)
+    guard let event = CGEvent(mouseEventSource:nil, mouseType:type, mouseCursorPosition:point, mouseButton:button) else {
+        failures += 1
+        return
+    }
+#if TEST
+    event.flags = [.maskControl, .maskCommand]
+#endif
+    // A trackpad tap is a standalone click, even after a shortcut.
+    event.flags = []
+    event.setIntegerValueField(.mouseEventClickState, value: 1)
+    if type == .leftMouseDown || type == .rightMouseDown {
+        clickCount += 1
+        lastButtonTime = Date()
+        lastButton = button == .right ? "右键" : "左键"
+    }
+#if TEST
+    precondition(event.flags.isEmpty)
+    precondition(event.getIntegerValueField(.mouseEventButtonNumber) == Int64(button.rawValue))
+    mouseTypes.append(event.type)
+#else
+    event.post(tap:.cghidEventTap)
+#endif
 }
 // Fixed actions only. The peer cannot specify arbitrary keys or modifiers.
 let shortcuts: [String:(CGKeyCode,CGEventFlags,String)] = [
@@ -122,7 +149,7 @@ func input(_ command:String) {
     }
     if shortcut(command) {return}
 #if TEST
-    if command == "right" {exit(moveCount > 0 && scrollCount > 0 && tested == Set(shortcuts.keys) && missionCount == 1 && missionResult == "已收到，正在调用" ? 0 : 1)}
+    if command == "finishTest" {exit(mouseTypes == [.leftMouseDown,.leftMouseUp,.rightMouseDown,.rightMouseUp,.leftMouseDown,.leftMouseUp] && moveCount > 0 && scrollCount > 0 && tested == Set(shortcuts.keys) && missionCount == 1 && missionResult == "已收到，正在调用" ? 0 : 1)}
 #endif
     let a = command.split(separator:" ")
     guard let op = a.first, var p = CGEvent(source:nil)?.location else {return}
@@ -148,12 +175,10 @@ func input(_ command:String) {
             event.post(tap:.cghidEventTap)
         }
 #endif
-#if !TEST
     case "click": mouse(.leftMouseDown,p); mouse(.leftMouseUp,p)
     case "right": mouse(.rightMouseDown,p,.right); mouse(.rightMouseUp,p,.right)
     case "down": dragging = true; mouse(.leftMouseDown,p)
     case "up": if dragging { mouse(.leftMouseUp,p) }; dragging = false
-#endif
     default: break
     }
 }
@@ -253,6 +278,7 @@ class Peer {
                 guard cmd == "hello",active == nil else {close();return}
                 moveCount = 0; scrollCount = 0; directMoves = 0; failures = 0
                 lastMotion = "等待滑动"
+                lastButton = "等待点击"; clickCount = 0
                 active = self
                 status.stringValue = AXIsProcessTrusted() ? "已连接" : "已配对 · 请授权辅助功能"
                 update()
@@ -267,7 +293,7 @@ let app = NSApplication.shared
 let compatibility = NSButton(checkboxWithTitle:"Numbers 指针兼容模式",target:nil,action:nil)
 app.setActivationPolicy(.regular)
 let window = NSWindow(contentRect:NSRect(x:0,y:0,width:420,height:665),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
-window.title = "RePad · 1.5.1"
+window.title = "RePad · 1.5.4"
 window.center()
 let stack = NSStackView()
 stack.orientation = .vertical
@@ -392,7 +418,8 @@ _ = Timer.scheduledTimer(withTimeInterval:1,repeats:true) { _ in
     button.isHidden = AXIsProcessTrusted()
     if active != nil { status.stringValue = button.isHidden ? "已连接" : "已配对 · 请授权辅助功能" }
     missionLabel.isHidden = active == nil
-    missionLabel.stringValue = "调度中心 · 收到 \(missionCount) 次 · \(missionResult)"
+    let feedback = Date().timeIntervalSince(lastButtonTime) < 1.6 ? lastButton : "点击"
+    missionLabel.stringValue = "\(feedback) (\(clickCount)) · 调度中心 · 收到 \(missionCount) 次 · \(missionResult)"
     diagnostics.isHidden = active == nil
     diagnostics.stringValue = AXIsProcessTrusted() ?
         "\(lastMotion)  ·  移动 \(moveCount)  滚动 \(scrollCount)  兼容 \(directMoves)  错误 \(failures)" :

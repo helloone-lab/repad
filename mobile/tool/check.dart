@@ -23,7 +23,10 @@ Future<void> main(List<String> args) async {
     }
     link.send('m 10 5');
     link.send('s 0 8');
+    link.send('click');
     link.send('right');
+    link.send('click');
+    link.send('finishTest');
   });
   link.close();
   if (!received) throw StateError('Handshake failed');

@@ -1,9 +1,78 @@
+import 'dart:async';
+
 import "package:material_ui/material_ui.dart";
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('one secondary tap cannot affect later tab clicks', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = <String>[];
+    await t.pumpWidget(MaterialApp(home: Pad(onCommand: c.add)));
+    await t.pumpAndSettle();
+    const p = Offset(260, 140);
+    for (final ms in [90, 400]) {
+      final a = await t.startGesture(p);
+      final b = await t.startGesture(p + const Offset(45, 0));
+      await a.up(timeStamp: Duration(milliseconds: ms));
+      await b.up(timeStamp: Duration(milliseconds: ms + 5));
+      await t.tapAt(p);
+      await t.tapAt(p);
+    }
+    expect(c, ['right', 'click', 'click', 'click', 'click']);
+  });
+
+  testWidgets('tab tap tolerates finger jitter after pointing', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final commands = <String>[];
+    await t.pumpWidget(MaterialApp(home: Pad(onCommand: commands.add)));
+    await t.pumpAndSettle();
+    const p = Offset(260, 140);
+    final point = await t.startGesture(p);
+    await point.moveBy(const Offset(22, 0));
+    await point.up();
+    commands.clear();
+    final tap = await t.startGesture(p);
+    await tap.moveBy(const Offset(4, 3));
+    await tap.up(timeStamp: const Duration(milliseconds: 95));
+    expect(commands, ['click']);
+  });
+
+  testWidgets('single tap stops inertia and still clicks once', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final commands = <String>[];
+    await t.pumpWidget(MaterialApp(home: Pad(onCommand: commands.add)));
+    await t.pumpAndSettle();
+    final dynamic pad = t.state(find.byType(Pad));
+    pad.coast = Timer(const Duration(seconds: 1), () => commands.add('coast'));
+    await t.tapAt(const Offset(300, 160));
+    await t.pump(const Duration(seconds: 1));
+    expect(commands, ['click']);
+  });
+
+  testWidgets('drag cancel with missing finger lifts restores pointer', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = <String>[];
+    await tester.pumpWidget(MaterialApp(home: Pad(onCommand: c.add)));
+    await tester.pumpAndSettle();
+    final fingers = [
+      for (int i = 0; i < 3; i++)
+        await tester.startGesture(Offset(230.0 + i * 40, 175)),
+    ];
+    await tester.pump(const Duration(milliseconds: 130));
+    await fingers.first.moveBy(const Offset(36, 0));
+    await fingers.first.cancel();
+    final fresh = await tester.startGesture(const Offset(325, 165));
+    await fresh.moveBy(const Offset(24, 0));
+    await fresh.up();
+    for (final f in fingers.skip(1)) {
+      await f.up();
+    }
+    expect(c.map((v) => v.split(' ').first), ['down', 'm', 'up', 'm']);
+  });
   testWidgets('left button holds selection across finger lifts', (
     tester,
   ) async {
@@ -88,14 +157,13 @@ void main() {
       await f.up();
       await tester.pump();
     }
-    await tester.tap(find.text('右键'));
+    expect(find.text('右键'), findsNothing);
     await tester.tapAt(const Offset(50, 100));
     expect(commands.map((c) => c.split(' ').first), [
       's',
       'down',
       'm',
       'up',
-      'right',
       'click',
     ]);
   });

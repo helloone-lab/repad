@@ -19,20 +19,32 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const apricot = Color(0xffffb16c);
-void main() => runApp(
-  MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData.light().copyWith(
-      scaffoldBackgroundColor: const Color(0xfffff4df),
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xffb94c15),
-        surface: const Color(0xfffff7ea),
-        brightness: Brightness.light,
+void main() {
+  final report = FlutterError.onError;
+  var logged = 0;
+  FlutterError.onError = (details) {
+    if (logged++ < 3) {
+      debugPrint(
+        'RePad UI: ${details.exception.runtimeType}\n${details.stack}',
+      );
+    }
+    report?.call(details);
+  };
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: const Color(0xfffff4df),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xffb94c15),
+          surface: const Color(0xfffff7ea),
+          brightness: Brightness.light,
+        ),
       ),
+      home: const Pad(),
     ),
-    home: const Pad(),
-  ),
-);
+  );
+}
 
 class Pad extends StatefulWidget {
   final ValueChanged<String>? onCommand;
@@ -227,6 +239,9 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive && mounted) {
+      setState(resetTouch);
+    }
     if (state == AppLifecycleState.paused) {
       record();
       paused = true;
@@ -254,9 +269,16 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  void disconnect({bool keep = false, String? reason}) {
-    retry?.cancel();
-    if (!keep) paired = null;
+  void resetTouch() {
+    if (dragging) send('up');
+    rightCandidate = false;
+    threeDrag = false;
+    cancelled = false;
+    moved = false;
+    count = 0;
+    remainder = Offset.zero;
+    origins.clear();
+    decision = '';
     coast?.cancel();
     lastTap = null;
     armed = false;
@@ -266,6 +288,25 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
     leftPointer = null;
     dragging = false;
     tool = 0;
+  }
+
+  int touchErrors = 0;
+  void touchEvent<T extends PointerEvent>(T e, void Function(T) handle) {
+    try {
+      handle(e);
+    } catch (error, stack) {
+      resetTouch();
+      if (touchErrors++ < 3) {
+        debugPrint('RePad touch: ${error.runtimeType}\n$stack');
+      }
+      if (mounted) flash('触控已重置，请重新滑动');
+    }
+  }
+
+  void disconnect({bool keep = false, String? reason}) {
+    retry?.cancel();
+    if (!keep) paired = null;
+    resetTouch();
     link?.close();
     link = null;
     if (mounted) {
@@ -529,6 +570,7 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
   Offset remainder = Offset.zero;
   void down(PointerDownEvent e) {
     if (leftPointer != null && points.isNotEmpty) return;
+    if (points.isNotEmpty && count >= 2) rightCandidate = false;
     if (points.isEmpty) kitten.currentState?.touch(e.localPosition);
     if (points.isEmpty) {
       rightCandidate = false;
@@ -584,7 +626,7 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
           !dragging &&
           !moved &&
           !stopping &&
-          (e.timeStamp - start).inMilliseconds <= 150 &&
+          (e.timeStamp - start).inMilliseconds <= 120 &&
           (points.values.first - points.values.last).distance >= 12;
       if (tool == 0 && count == 3 && !cancelled) {
         threeDrag = true;
@@ -601,6 +643,11 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
 
   void move(PointerMoveEvent e) {
     final p = points[e.pointer];
+    if (p != null &&
+        rightCandidate &&
+        (e.position - (origins[e.pointer] ?? p)).distance > 7) {
+      rightCandidate = false;
+    }
     if (p == null ||
         cancelled ||
         (!threeDrag && points.length != count) ||
@@ -624,6 +671,8 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
         ? 8
         : threeDrag
         ? 2
+        : (e.timeStamp - start).inMilliseconds <= 110
+        ? 6
         : 3;
     if (!moved && delta.distance < threshold) return;
     center = current;
@@ -670,33 +719,34 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
 
   void up(PointerEvent e) {
     if (!points.containsKey(e.pointer)) return;
+    if (e is PointerCancelEvent) {
+      final multi = count >= 3;
+      setState(resetTouch);
+      kitten.currentState?.release();
+      if (multi) flash('系统中断触摸 · 可用单指双击拖拽');
+      return;
+    }
     if (e is PointerUpEvent && !threeDrag) classify(e.timeStamp, lifting: true);
     grace?.cancel();
     points.remove(e.pointer);
     if (threeDrag && points.isNotEmpty) {
       center = points.values.reduce((a, b) => a + b) / points.length.toDouble();
     }
-    if (e is PointerCancelEvent) {
-      if (!cancelled && count >= 3) flash('系统中断触摸 · 可用单指双击拖拽');
-      cancelled = true;
-      tracker = null;
-      coast?.cancel();
-    }
     if (points.isEmpty && moved) glide(e.timeStamp);
     if (points.isEmpty) kitten.currentState?.release();
-    if (dragging &&
-        leftPointer == null &&
-        (points.isEmpty || e is PointerCancelEvent)) {
+    if (dragging && leftPointer == null && points.isEmpty) {
       send('up');
       dragging = false;
     }
-    if (e is PointerCancelEvent) moved = true;
+
     if (points.isEmpty) {
       final elapsed = (e.timeStamp - start).inMilliseconds;
+      final secondaryTap = count == 2 && rightCandidate && elapsed <= 300;
+      rightCandidate = false;
       if (leftPointer == null && tool == 0 && !moved && !cancelled) {
-        if (count == 2 && rightCandidate && elapsed <= 450) {
+        if (secondaryTap) {
           send('right');
-        } else if (count == 1 && !stopping) {
+        } else if (count == 1) {
           send('click');
           if (!armed && elapsed < 320) {
             lastTap = e.timeStamp;
@@ -743,7 +793,7 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
                         ('移动指针', '单指滑动'),
                         ('左键', '单指轻点，或点屏幕左侧的左键'),
                         ('选中文字', '按住左键，另一根手指滑动选字，松开左键结束'),
-                        ('右键', '双指同时轻点，单指停留不会触发右键'),
+                        ('右键', '仅双指同时轻点一次，松手后恢复左键'),
                         ('滚动', '双指上下或缓慢横滑，轻触停止惯性'),
                         ('缩放', '双指张开放大，捏合缩小 · ⌘ + / −'),
                         ('前进与后退', '双指快速右滑后退、左滑前进 · 浏览器中使用'),
@@ -782,7 +832,7 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
                       ),
                       SwitchListTile(
                         title: const Text('显示快捷按钮'),
-                        subtitle: const Text('滚动、拖拽和右键'),
+                        subtitle: const Text('滚动和拖拽'),
                         value: shortcuts,
                         onChanged: (v) => change(() {
                           shortcuts = v;
@@ -1199,10 +1249,10 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
                       ),
                     Listener(
                       behavior: HitTestBehavior.opaque,
-                      onPointerDown: down,
-                      onPointerMove: move,
-                      onPointerUp: up,
-                      onPointerCancel: up,
+                      onPointerDown: (e) => touchEvent(e, down),
+                      onPointerMove: (e) => touchEvent(e, move),
+                      onPointerUp: (e) => touchEvent(e, up),
+                      onPointerCancel: (e) => touchEvent(e, up),
                     ),
                     if (mode != 0 || !online)
                       Positioned(
@@ -1357,7 +1407,7 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
                           borderRadius: BorderRadius.circular(26),
                           child: Row(
                             children: [
-                              for (int i = 1; i <= 3; i++)
+                              for (int i = 1; i <= 2; i++)
                                 TextButton.icon(
                                   style: TextButton.styleFrom(
                                     backgroundColor: tool == i ? apricot : null,
@@ -1367,21 +1417,16 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
                                   ),
                                   onPressed: () {
                                     if (points.isNotEmpty) return;
-                                    if (i == 3) {
-                                      send('right');
-                                      return;
-                                    }
                                     setState(() => tool = tool == i ? 0 : i);
                                   },
                                   icon: Icon(
                                     [
                                       Icons.swap_vert,
                                       Icons.pan_tool_alt_outlined,
-                                      Icons.mouse_outlined,
                                     ][i - 1],
                                     size: 17,
                                   ),
-                                  label: Text(['滚动', '拖拽', '右键'][i - 1]),
+                                  label: Text(['滚动', '拖拽'][i - 1]),
                                 ),
                             ],
                           ),
@@ -1469,9 +1514,9 @@ class _PadState extends State<Pad> with WidgetsBindingObserver {
                     child: Listener(
                       key: const Key('leftButton'),
                       behavior: HitTestBehavior.opaque,
-                      onPointerDown: pressLeft,
-                      onPointerUp: releaseLeft,
-                      onPointerCancel: releaseLeft,
+                      onPointerDown: (e) => touchEvent(e, pressLeft),
+                      onPointerUp: (e) => touchEvent(e, releaseLeft),
+                      onPointerCancel: (e) => touchEvent(e, releaseLeft),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 90),
                         width: 50,

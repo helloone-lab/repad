@@ -1,8 +1,10 @@
+<img src="docs/icon.png" align="right" width="104" alt="RePad">
+
 # RePad · 指尖猫咪
 
 Turn a spare Android phone or iPhone into a wireless Mac trackpad. Swipe to move the pointer, pet the cat, and check system load or local AI agent activity without switching windows.
 
-[中文](README.md) · [Mac 1.5.1](https://github.com/helloone-lab/repad/releases/tag/mac-v1.5.1-beta.1) · [Android 2.1.3](https://github.com/helloone-lab/repad/releases/tag/v2.1.3-beta.1) · [iPhone (source beta)](#iphone) · [Report an issue](https://github.com/helloone-lab/repad/issues)
+[中文](README.md) · [Mac 1.5.4](https://github.com/helloone-lab/repad/releases/tag/v2.1.7-beta.1) · [Android 2.1.7](https://github.com/helloone-lab/repad/releases/tag/v2.1.7-beta.1) · [iPhone (source beta)](#iphone) · [Report an issue](https://github.com/helloone-lab/repad/issues)
 
 ![RePad in landscape with a responsive cat and a status dock](docs/repad.gif)
 
