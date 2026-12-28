@@ -2,13 +2,25 @@
 
 # 指尖猫咪 · RePad
 
-**让闲置的 Android 手机、iPhone 和平板变成 Mac 的无线触控板。** 横放在键盘旁，滑动控制光标，顺手看看系统负载和 Codex 工作状态。打开猫咪陪伴，滑动也能摸摸猫。
+**让闲置的手机成为 Mac 的无线触控板，也成为桌面上的猫咪伙伴。**
+
+Turn an old phone into a wireless Mac trackpad with multi-touch gestures, a live system status display, and an interactive cat companion.
+
+横放在键盘旁，滑动控制光标，顺手看看系统负载和 Codex 工作状态。打开猫咪陪伴，滑动也能摸摸猫。
 
 [English](README.en.md) · [iPhone 安装指南](mobile/README.md#iphone) · [下载测试版](#下载与安装) · [手势](#手势) · [排障](#排障) · [隐私和数据](#隐私和数据)
 
 ![指尖猫咪横屏演示，滑动时猫咪回应，底栏显示系统与任务状态](docs/repad.gif)
 
 *由 Flutter 客户端渲染，使用模拟手势和示例数据。*
+
+## 为什么做 RePad？
+
+闲置手机本身就是一块触摸屏。RePad 希望让它重新进入日常工作流，而不只是留在抽屉里。
+
+| 无线触控 | 桌面状态 | 跨平台客户端 |
+| --- | --- | --- |
+| 单指移动、点击、多指滚动与桌面切换 | CPU、内存、Codex 工作状态及自定义信息 | Android / macOS 已提供测试版，iOS 正在验证 |
 
 ## 下载与安装
 
